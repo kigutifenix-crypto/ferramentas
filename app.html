@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Controle de Ferramentas — Golden Fenix</title>
+  <meta name="description" content="Sistema de Controle de Ferramentas — Golden Fenix / Shopping das Academias"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- Toast container -->
+<div id="toastContainer"></div>
+
+<!-- ── APP SHELL ──────────────────────────────────────────── -->
+<div class="app-shell" id="appShell" style="display:none">
+
+  <!-- ── SIDEBAR ────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" fill="none" stroke="#000" stroke-width="2.2" viewBox="0 0 24 24">
+          <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Shopping das Academias</div>
+        <div class="brand-sub">🔥 Golden Fenix</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Principal</div>
+
+      <div class="nav-item active" id="nav-dashboard" onclick="showView('dashboard')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </div>
+
+      <div class="nav-item" id="nav-funcionarios" onclick="showView('funcionarios')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+        Funcionários
+      </div>
+
+      <div class="nav-group-label">Inventário</div>
+
+      <div class="nav-item" id="nav-ferramentas" onclick="showView('ferramentas')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+        </svg>
+        Ferramentas
+      </div>
+
+      <div class="nav-item" id="nav-movimentacoes" onclick="showView('movimentacoes')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/>
+          <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
+        </svg>
+        Movimentações
+      </div>
+
+      <div class="nav-item" id="nav-compras" onclick="showView('compras')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.97-1.67l1.61-8.33H6"/>
+        </svg>
+        Lista de Compras
+        <span class="nav-badge" id="badgeCompras" style="display:none">0</span>
+      </div>
+
+      <div class="nav-group-label">Sistema</div>
+
+      <div class="nav-item" id="nav-config" onclick="showView('config')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+        Configurações
+      </div>
+    </nav>
+
+    <!-- User footer -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser">
+        <div class="user-avatar-sm" id="userAvatarSm">?</div>
+        <div class="user-info-sm">
+          <div class="user-name-sm" id="userNameSm">Carregando…</div>
+          <div class="user-role-sm" id="userRoleSm">—</div>
+        </div>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-3);flex-shrink:0">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── TOPBAR ──────────────────────────────────────────── -->
+  <header class="topbar">
+    <!-- Mobile hamburger -->
+    <button class="btn-icon" id="menuToggle" onclick="toggleSidebar()" style="display:none">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <div>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    </div>
+
+    <div class="topbar-actions">
+      <!-- Search -->
+      <div class="search-box" id="globalSearch">
+        <span class="search-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input type="text" id="searchInput" placeholder="Buscar funcionários, ferramentas…" oninput="handleGlobalSearch(this.value)"/>
+      </div>
+
+      <!-- Alerts bell -->
+      <button class="btn-icon" id="alertsBtn" onclick="showView('compras')" title="Alertas de estoque">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </button>
+
+      <!-- Logout -->
+      <button class="btn btn-ghost btn-sm" onclick="handleLogout()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </button>
+    </div>
+  </header>
+
+  <!-- ── MAIN CONTENT ────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ── VIEW: DASHBOARD ────────────────────────────── -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle">Visão geral do inventário e ferramentas</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadDashboard()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          Atualizar
+        </button>
+      </div>
+      <div id="dashboardContent">
+        <div class="loading-overlay"><div class="spinner"></div> Carregando dados…</div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: FUNCIONÁRIOS ─────────────────────────── -->
+    <div class="view" id="view-funcionarios">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Funcionários</div>
+          <div class="page-subtitle">Gerencie os funcionários e suas ferramentas</div>
+        </div>
+        <button class="btn btn-primary" onclick="openFuncionarioModal()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo Funcionário
+        </button>
+      </div>
+      <!-- Filters -->
+      <div class="toolbar mb-4">
+        <div class="filter-group">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-3)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="funcSearch" placeholder="Buscar funcionário…" oninput="filterFuncionarios()" style="background:transparent;border:none;outline:none;color:var(--text-1);font-size:13.5px;width:200px;"/>
+        </div>
+        <div class="filter-group">
+          <select id="funcSetorFilter" onchange="filterFuncionarios()">
+            <option value="">Todos os setores</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <select id="funcStatusFilter" onchange="filterFuncionarios()">
+            <option value="">Todos</option>
+            <option value="true">Ativos</option>
+            <option value="false">Inativos</option>
+          </select>
+        </div>
+      </div>
+      <div id="funcionariosGrid" class="employees-grid">
+        <div class="loading-overlay" style="grid-column:1/-1"><div class="spinner"></div> Carregando…</div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: FERRAMENTAS ──────────────────────────── -->
+    <div class="view" id="view-ferramentas">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Ferramentas & Inventário</div>
+          <div class="page-subtitle">Cadastre e gerencie todas as ferramentas</div>
+        </div>
+        <button class="btn btn-primary" onclick="openFerramentaModal()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova Ferramenta
+        </button>
+      </div>
+      <div class="toolbar mb-4">
+        <div class="filter-group">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-3)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="ferrSearch" placeholder="Buscar ferramenta…" oninput="filterFerramentas()" style="background:transparent;border:none;outline:none;color:var(--text-1);font-size:13.5px;width:200px;"/>
+        </div>
+        <div class="filter-group">
+          <select id="ferrCatFilter" onchange="filterFerramentas()">
+            <option value="">Todas categorias</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <select id="ferrStatusFilter" onchange="filterFerramentas()">
+            <option value="">Todos status</option>
+            <option value="disponivel">Disponível</option>
+            <option value="em_uso">Em Uso</option>
+            <option value="manutencao">Manutenção</option>
+            <option value="perdida">Perdida</option>
+            <option value="descartada">Descartada</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Ferramenta</th>
+                <th>Categoria</th>
+                <th>Código</th>
+                <th>Disponível</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Valor Unit.</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="ferramentasBody">
+              <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-3)"><div class="spinner" style="margin:0 auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: MOVIMENTAÇÕES ────────────────────────── -->
+    <div class="view" id="view-movimentacoes">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Movimentações</div>
+          <div class="page-subtitle">Histórico de retiradas, devoluções e transferências</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost btn-sm" onclick="exportMovCSV()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar CSV
+          </button>
+          <button class="btn btn-primary" onclick="openMovimentacaoModal()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Registrar
+          </button>
+        </div>
+      </div>
+      <div class="toolbar mb-4">
+        <div class="filter-group">
+          <select id="movTipoFilter" onchange="filterMovimentacoes()">
+            <option value="">Todos tipos</option>
+            <option value="retirada">Retirada</option>
+            <option value="devolucao">Devolução</option>
+            <option value="transferencia">Transferência</option>
+            <option value="manutencao">Manutenção</option>
+            <option value="descarte">Descarte</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <select id="movFuncFilter" onchange="filterMovimentacoes()">
+            <option value="">Todos funcionários</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <input type="date" id="movDataInicio" onchange="filterMovimentacoes()" style="background:transparent;border:none;outline:none;color:var(--text-1);font-size:13px;"/>
+          <span style="color:var(--text-3);font-size:12px">até</span>
+          <input type="date" id="movDataFim" onchange="filterMovimentacoes()" style="background:transparent;border:none;outline:none;color:var(--text-1);font-size:13px;"/>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Ferramenta</th>
+                <th>Funcionário</th>
+                <th>Qtd</th>
+                <th>Registrado por</th>
+                <th>Observações</th>
+              </tr>
+            </thead>
+            <tbody id="movimentacoesBody">
+              <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-3)"><div class="spinner" style="margin:0 auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: LISTA DE COMPRAS ─────────────────────── -->
+    <div class="view" id="view-compras">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Lista de Compras</div>
+          <div class="page-subtitle">Itens com estoque abaixo do mínimo</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="printCompras()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir Lista
+        </button>
+      </div>
+      <div id="comprasContent">
+        <div class="loading-overlay"><div class="spinner"></div> Carregando…</div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: FUNCIONÁRIO DETALHE ─────────────────── -->
+    <div class="view" id="view-funcionario-detalhe">
+      <div id="funcDetalheContent">
+        <div class="loading-overlay"><div class="spinner"></div> Carregando…</div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: CONFIGURAÇÕES ───────────────────────── -->
+    <div class="view" id="view-config">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Configurações</div>
+          <div class="page-subtitle">Categorias, setores e usuários do sistema</div>
+        </div>
+      </div>
+      <div id="configContent">
+        <div class="loading-overlay"><div class="spinner"></div> Carregando…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Hidden file input for Excel import -->
+<input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none"
+  onchange="handleExcelFile(this.files[0])"/>
+
+<!-- ================================================================
+     MODALS
+     ================================================================ -->
+
+<!-- Modal: Funcionário -->
+<div class="modal-overlay" id="modalFuncionario">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="modalFuncTitle">Novo Funcionário</div>
+        <div class="modal-subtitle">Preencha os dados do funcionário</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalFuncionario')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="funcId"/>
+      <div class="form-grid">
+        <div class="form-group form-col-full">
+          <label class="form-label required">Nome completo</label>
+          <input id="funcNome" class="form-input" type="text" placeholder="Nome do funcionário"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cargo / Função</label>
+          <input id="funcCargo" class="form-input" type="text" placeholder="Ex: Técnico de Manutenção"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Setor</label>
+          <select id="funcSetor" class="form-select">
+            <option value="">Selecione o setor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefone</label>
+          <input id="funcTel" class="form-input" type="tel" placeholder="(11) 99999-9999"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matrícula</label>
+          <input id="funcMatricula" class="form-input" type="text" placeholder="Ex: 001"/>
+        </div>
+        <div class="form-group form-col-full">
+          <label class="form-label">Observações</label>
+          <textarea id="funcObs" class="form-textarea" rows="2" placeholder="Observações opcionais…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalFuncionario')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveFuncionario" onclick="saveFuncionario()">
+        <span id="btnSaveFuncTxt">Salvar Funcionário</span>
+        <span id="btnSaveFuncSpin" class="spinner spinner-sm" style="display:none"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ferramenta -->
+<div class="modal-overlay" id="modalFerramenta">
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="modalFerrTitle">Nova Ferramenta</div>
+        <div class="modal-subtitle">Adicione ao inventário</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalFerramenta')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ferrId"/>
+      <div class="form-grid">
+        <div class="form-group form-col-full">
+          <label class="form-label required">Nome da ferramenta</label>
+          <input id="ferrNome" class="form-input" type="text" placeholder="Ex: Mala de Ferramentas"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categoria</label>
+          <select id="ferrCat" class="form-select">
+            <option value="">Selecione a categoria</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Código / Patrimônio</label>
+          <input id="ferrCodigo" class="form-input" type="text" placeholder="Ex: FERR-001"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Marca</label>
+          <input id="ferrMarca" class="form-input" type="text" placeholder="Ex: Bosch"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Modelo</label>
+          <input id="ferrModelo" class="form-input" type="text" placeholder="Ex: GSB 13"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Potência</label>
+          <input id="ferrPotencia" class="form-input" type="text" placeholder="Ex: 750W / 12V"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capacidade</label>
+          <input id="ferrCapacidade" class="form-input" type="text" placeholder="Ex: 50L / 10kg"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cor</label>
+          <input id="ferrCor" class="form-input" type="text" placeholder="Ex: Amarela"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select id="ferrEstado" class="form-select">
+            <option value="Novo">Novo</option>
+            <option value="Bom">Bom</option>
+            <option value="Regular">Regular</option>
+            <option value="Ruim">Ruim</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Quantidade Total</label>
+          <input id="ferrQtTotal" class="form-input" type="number" min="0" value="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Estoque Mínimo</label>
+          <input id="ferrQtMin" class="form-input" type="number" min="0" value="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor Unitário (R$)</label>
+          <div class="input-group">
+            <span class="input-prefix">R$</span>
+            <input id="ferrValor" class="form-input" type="number" min="0" step="0.01" placeholder="0,00"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Localização</label>
+          <input id="ferrLocal" class="form-input" type="text" placeholder="Ex: Almoxarifado A"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="ferrStatus" class="form-select">
+            <option value="disponivel">Disponível</option>
+            <option value="em_uso">Em Uso</option>
+            <option value="manutencao">Em Manutenção</option>
+            <option value="perdida">Perdida</option>
+            <option value="descartada">Descartada</option>
+          </select>
+        </div>
+        <div class="form-group form-col-full">
+          <label class="form-label">Descrição / Observações</label>
+          <textarea id="ferrDesc" class="form-textarea" rows="2" placeholder="Descrição opcional…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalFerramenta')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveFerramentas" onclick="saveFerramenta()">
+        <span id="btnSaveFerrTxt">Salvar Ferramenta</span>
+        <span id="btnSaveFerrSpin" class="spinner spinner-sm" style="display:none"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Movimentação -->
+<div class="modal-overlay" id="modalMovimentacao">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-icon" style="background:rgba(16,185,129,.1);color:var(--success)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="modalMovTitle">Registrar Movimentação</div>
+        <div class="modal-subtitle">Retirada, devolução ou transferência</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalMovimentacao')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label required">Tipo</label>
+        <select id="movTipo" class="form-select" onchange="onMovTipoChange()">
+          <option value="retirada">🔶 Retirada</option>
+          <option value="devolucao">✅ Devolução</option>
+          <option value="transferencia">🔄 Transferência</option>
+          <option value="manutencao">🔧 Enviar para Manutenção</option>
+          <option value="retorno_manutencao">✅ Retorno da Manutenção</option>
+          <option value="descarte">🗑️ Descarte</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label required">Ferramenta</label>
+        <select id="movFerramenta" class="form-select">
+          <option value="">Selecione a ferramenta</option>
+        </select>
+      </div>
+      <div class="form-group" id="movFuncGrp">
+        <label class="form-label required" id="movFuncLabel">Funcionário</label>
+        <select id="movFuncionario" class="form-select">
+          <option value="">Selecione o funcionário</option>
+        </select>
+      </div>
+      <div class="form-group" id="movDestGrp" style="display:none">
+        <label class="form-label required">Funcionário de Destino</label>
+        <select id="movDestino" class="form-select">
+          <option value="">Selecione o destino</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label required">Quantidade</label>
+        <input id="movQtd" class="form-input" type="number" min="1" value="1"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observações</label>
+        <textarea id="movObs" class="form-textarea" rows="2" placeholder="Observações opcionais…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalMovimentacao')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveMov" onclick="saveMovimentacao()">
+        <span id="btnSaveMovTxt">Registrar</span>
+        <span id="btnSaveMovSpin" class="spinner spinner-sm" style="display:none"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer: Funcionário Detalhes -->
+<div class="drawer-overlay" id="drawerFuncionario">
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <div id="drawerFuncAvatar" class="user-avatar-sm" style="width:46px;height:46px;font-size:17px;border-radius:var(--r-md)">?</div>
+      <div>
+        <div class="drawer-title" id="drawerFuncNome">Funcionário</div>
+        <div class="drawer-subtitle" id="drawerFuncInfo">—</div>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerFuncBody">
+      <div class="loading-overlay"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Adicionar Ferramenta ao Funcionário -->
+<div class="modal-overlay" id="modalAddFerraFunc">
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <div>
+        <div class="modal-title">Adicionar Ferramenta</div>
+        <div class="modal-subtitle" id="modalAddFuncSubtitle">ao funcionário</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalAddFerraFunc')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <!-- Tabs -->
+    <div style="padding:0 24px;padding-top:16px">
+      <div class="pill-tabs">
+        <div class="pill-tab active" id="tabFerraExist" onclick="switchAddFerraTab('existente')">🔍 Ferramenta Existente</div>
+        <div class="pill-tab" id="tabFerraNova" onclick="switchAddFerraTab('nova')">✨ Criar Nova Ferramenta</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <!-- Tab: Existente -->
+      <div id="panelFerraExist">
+        <div class="form-group">
+          <label class="form-label required">Selecionar Ferramenta do Inventário</label>
+          <select id="addFerraSelect" class="form-select">
+            <option value="">Selecione uma ferramenta…</option>
+          </select>
+          <div id="addFerraInfo" style="display:none;margin-top:10px" class="alert alert-info">
+            <span class="alert-icon">📦</span>
+            <span id="addFerraInfoTxt"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Quantidade a atribuir</label>
+          <input id="addFerraQtd" class="form-input" type="number" min="1" value="1" style="max-width:120px"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações</label>
+          <textarea id="addFerraObs" class="form-textarea" rows="2" placeholder="Opcional…"></textarea>
+        </div>
+      </div>
+      <!-- Tab: Nova -->
+      <div id="panelFerraNova" style="display:none">
+        <div class="form-grid">
+          <div class="form-group form-col-full">
+            <label class="form-label required">Nome da ferramenta</label>
+            <input id="novaFerrNome" class="form-input" type="text" placeholder="Ex: Mala de Ferramentas"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categoria</label>
+            <select id="novaFerrCat" class="form-select">
+              <option value="">Sem categoria</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Código / Patrimônio</label>
+            <input id="novaFerrCodigo" class="form-input" type="text" placeholder="Ex: FERR-001"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Marca</label>
+            <input id="novaFerrMarca" class="form-input" type="text" placeholder="Ex: Bosch"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Modelo</label>
+            <input id="novaFerrModelo" class="form-input" type="text" placeholder="Ex: GSB 13"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Potência</label>
+            <input id="novaFerrPotencia" class="form-input" type="text" placeholder="Ex: 750W / 12V"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Capacidade</label>
+            <input id="novaFerrCapacidade" class="form-input" type="text" placeholder="Ex: 50L / 10kg"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cor</label>
+            <input id="novaFerrCor" class="form-input" type="text" placeholder="Ex: Amarela"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <select id="novaFerrEstado" class="form-select">
+              <option value="Novo">Novo</option>
+              <option value="Bom">Bom</option>
+              <option value="Regular">Regular</option>
+              <option value="Ruim">Ruim</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label required">Quantidade Total</label>
+            <input id="novaFerrQtTotal" class="form-input" type="number" min="1" value="1"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label required">Qtd a atribuir</label>
+            <input id="novaFerrQtAtrib" class="form-input" type="number" min="1" value="1"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor Unitário (R$)</label>
+            <div class="input-group"><span class="input-prefix">R$</span>
+              <input id="novaFerrValor" class="form-input" type="number" step="0.01" placeholder="0,00"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Localização</label>
+            <input id="novaFerrLocal" class="form-input" type="text" placeholder="Ex: Almoxarifado A"/>
+          </div>
+          <div class="form-group form-col-full">
+            <label class="form-label">Observações</label>
+            <textarea id="novaFerrObs" class="form-textarea" rows="2" placeholder="Opcional…"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalAddFerraFunc')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveAddFerra" onclick="saveAddFerraToFunc()">
+        <span id="btnSaveAddFerraTxt">Adicionar e Atribuir</span>
+        <span id="btnSaveAddFerraSpin" class="spinner spinner-sm" style="display:none"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Importar Excel -->
+<div class="modal-overlay" id="modalImportExcel">
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-icon" style="background:rgba(16,185,129,.1);color:var(--success)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div>
+        <div class="modal-title">Importar do Excel</div>
+        <div class="modal-subtitle" id="modalImportSubtitle">Importe ferramentas de uma planilha</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalImportExcel')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="importExcelBody">
+      <!-- Dropzone -->
+      <div class="import-dropzone" id="importDropzone"
+        onclick="document.getElementById('excelFileInput').click()"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="event.preventDefault();this.classList.remove('drag-over');handleExcelFile(event.dataTransfer.files[0])">
+        <div class="import-dropzone-icon">📊</div>
+        <div class="import-dropzone-title">Arraste o arquivo aqui ou clique para selecionar</div>
+        <div class="import-dropzone-sub">.xlsx, .xls ou .csv — <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();downloadExcelTemplate()">📥 Baixar template</button></div>
+      </div>
+      <!-- Colunas esperadas -->
+      <div class="alert alert-info" style="margin-top:14px">
+        <span class="alert-icon">ℹ️</span>
+        <div>
+          <strong>Colunas aceitas na planilha:</strong><br/>
+          <span style="font-size:12px;color:var(--text-2)">
+            <code>Seq.</code>, <code>Código</code>, <code>Descrição</code> (obrigatório), <code>Marca</code>,
+            <code>Potencia</code>, <code>Capacidade</code>, <code>Cor</code>, <code>Quantidade</code> (obrigatório),
+            <code>Estado</code>, <code>Observação</code>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" id="importExcelFooter">
+      <button class="btn btn-ghost" onclick="closeModal('modalImportExcel')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirmar Exclusão -->
+<div class="modal-overlay" id="modalConfirm">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-icon" style="background:rgba(239,68,68,.1);color:var(--danger)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+      </div>
+      <div>
+        <div class="modal-title">Confirmar Exclusão</div>
+        <div class="modal-subtitle" id="confirmMsg">Esta ação não pode ser desfeita.</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalConfirm')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalConfirm')">Cancelar</button>
+      <button class="btn btn-danger" id="btnConfirmAction">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+        Excluir
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detalhes da Ferramenta Atribuída -->
+<div class="modal-overlay" id="modalDetalheFerramentaAtribuida">
+  <div class="modal-box modal-box-lg" style="max-width: 600px;">
+    <div class="modal-header" style="border-bottom: 1px solid var(--border); padding-bottom: 16px;">
+      <div class="modal-icon" style="background:rgba(245,158,11,.1);color:var(--gold)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="detFerrNome">Detalhes da Ferramenta</div>
+        <div class="modal-subtitle" id="detFerrCatCodigo">Categoria e Código</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalDetalheFerramentaAtribuida')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding-top: 20px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Marca</div>
+          <div id="detFerrMarca" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Modelo</div>
+          <div id="detFerrModelo" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Potência</div>
+          <div id="detFerrPotencia" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Capacidade</div>
+          <div id="detFerrCapacidade" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Cor</div>
+          <div id="detFerrCor" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Quantidade Atribuída</div>
+          <div id="detFerrQtd" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Condição / Estado</div>
+          <div id="detFerrEstado" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Localização Original</div>
+          <div id="detFerrLocal" style="font-size: 14px; font-weight: 600; color: var(--text-1)">—</div>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 4px;">Observações da Ferramenta</div>
+          <div id="detFerrObs" style="font-size: 13.5px; color: var(--text-2); line-height: 1.5; background: var(--bg-input); padding: 12px; border-radius: var(--r-md); border: 1px solid var(--border)">—</div>
+        </div>
+      </div>
+      
+      <!-- Ações -->
+      <div style="border-top: 1px solid var(--border); padding-top: 20px;">
+        <div style="font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin-bottom: 12px;">Ações Disponíveis</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" id="detFerrActions">
+          <!-- Dinamicamente renderizadas -->
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="border-top: 1px solid var(--border); margin-top: 20px;">
+      <button class="btn btn-ghost" onclick="closeModal('modalDetalheFerramentaAtribuida')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Realizar Inventário -->
+<div class="modal-overlay" id="modalRealizarInventario">
+  <div class="modal-box modal-box-lg" style="max-width: 900px; width: 95vw;">
+    <div class="modal-header" style="border-bottom: 1px solid var(--border); padding-bottom: 16px;">
+      <div class="modal-icon" style="background:rgba(59,130,246,.1);color:var(--info)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="invModalTitle">Realizar Inventário da Mala</div>
+        <div class="modal-subtitle">Confirme a presença e o estado físico de cada ferramenta atribuída</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalRealizarInventario')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding: 20px 0; max-height: 60vh; overflow-y: auto;">
+      <div style="padding: 0 24px 16px 24px;">
+        <div class="form-group">
+          <label class="form-label">Observações Gerais do Inventário</label>
+          <input type="text" id="invGeralObs" class="form-input" placeholder="Ex: Inventário mensal de rotina ou auditoria após entrega de obra."/>
+        </div>
+      </div>
+      <div class="table-wrapper" style="border-radius: 0; border-left: none; border-right: none; max-height: 400px; overflow: auto;">
+        <table style="table-layout: fixed; width: 100%;">
+          <thead>
+            <tr>
+              <th style="width: 45px; text-align: center;">Seq</th>
+              <th style="width: 100px;">Código</th>
+              <th>Ferramenta (Descrição)</th>
+              <th style="width: 90px; text-align: center;">Qtd Esperada</th>
+              <th style="width: 90px; text-align: center;">Qtd Encontrada</th>
+              <th style="width: 110px;">Estado</th>
+              <th style="width: 180px;">Observação da Auditoria</th>
+            </tr>
+          </thead>
+          <tbody id="invModalTableBody">
+            <!-- Dinâmico -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer" style="border-top: 1px solid var(--border); padding-top: 16px;">
+      <button class="btn btn-ghost" onclick="closeModal('modalRealizarInventario')">Cancelar</button>
+      <button class="btn btn-primary" id="btnConfirmarInventario" onclick="saveInventarioMala()">
+        <span id="btnConfirmarInventarioTxt">Finalizar e Registrar Inventário</span>
+        <span id="btnConfirmarInventarioSpin" class="spinner spinner-sm" style="display:none"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="js/xlsx.full.min.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/funcionarios.js"></script>
+<script src="js/ferramentas.js"></script>
+<script src="js/movimentacoes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

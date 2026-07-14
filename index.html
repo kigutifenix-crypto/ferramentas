@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Controle de Ferramentas | Golden Fenix</title>
+  <meta name="description" content="Sistema de Controle de Ferramentas — Golden Fenix / Shopping das Academias"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #F59E0B; --gold-dark: #D97706; --gold-glow: rgba(245,158,11,.3);
+      --bg-base: #060B14; --bg-card: #0D1526; --bg-input: #0A1220;
+      --border: rgba(255,255,255,.06); --border-light: rgba(255,255,255,.1);
+      --text-1: #F8FAFC; --text-2: #94A3B8; --text-3: #475569;
+      --danger: #EF4444; --success: #10B981;
+      --r-md: 10px; --r-lg: 16px; --r-xl: 24px; --r-full: 9999px;
+      --t-fast: 150ms ease; --t-base: 250ms ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-1);
+      min-height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── BACKGROUND ─────────────────────── */
+    .login-bg {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 70% at 15% 50%, rgba(245,158,11,.1) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 85% 80%, rgba(239,68,68,.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 60% 10%, rgba(245,158,11,.06) 0%, transparent 60%),
+        var(--bg-base);
+    }
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); opacity: .5;
+      animation: floatOrb linear infinite;
+    }
+    .orb-1 { width: 500px; height: 500px; background: var(--gold);    left: -150px; top: -120px; animation-duration: 20s; }
+    .orb-2 { width: 380px; height: 380px; background: #EF4444;        right:-100px; bottom:-80px; animation-duration: 25s; animation-direction: reverse; }
+    .orb-3 { width: 250px; height: 250px; background: var(--gold-dark); left: 40%; top: 55%; animation-duration: 17s; animation-delay: -8s; }
+    @keyframes floatOrb {
+      0%   { transform: translate(0,0) scale(1); }
+      33%  { transform: translate(25px,18px) scale(1.05); }
+      66%  { transform: translate(-18px,28px) scale(.97); }
+      100% { transform: translate(0,0) scale(1); }
+    }
+
+    /* ── LAYOUT ─────────────────────────── */
+    .login-wrap {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+
+    /* Left panel — branding */
+    .login-left {
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 60px;
+    }
+    .left-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(245,158,11,.1);
+      border: 1px solid rgba(245,158,11,.2);
+      padding: 6px 14px; border-radius: var(--r-full);
+      font-size: 12px; font-weight: 700; color: var(--gold);
+      letter-spacing: .5px; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .left-headline {
+      font-size: 48px; font-weight: 900; line-height: 1.1;
+      color: var(--text-1); margin-bottom: 18px;
+    }
+    .left-headline span { color: var(--gold); }
+    .left-desc {
+      font-size: 16px; color: var(--text-3); max-width: 440px;
+      line-height: 1.7; margin-bottom: 36px;
+    }
+
+    .feature-list { display: flex; flex-direction: column; gap: 14px; }
+    .feature-item {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 14px; color: var(--text-2);
+    }
+    .feature-icon {
+      width: 32px; height: 32px; border-radius: var(--r-md);
+      background: rgba(245,158,11,.08);
+      border: 1px solid rgba(245,158,11,.15);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold); flex-shrink: 0;
+    }
+
+    /* Right panel — form */
+    .login-right {
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px;
+    }
+
+    .login-card {
+      width: 100%; max-width: 420px;
+      background: rgba(13,21,38,.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-xl);
+      padding: 40px 36px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(245,158,11,.08);
+      animation: cardIn .5s ease both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(.97); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* Brand */
+    .card-brand {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 14px; margin-bottom: 28px;
+    }
+    .brand-logo-lg {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, var(--gold) 0%, #EF4444 100%);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 32px rgba(245,158,11,.4);
+      animation: logoPulse 3s ease infinite;
+    }
+    @keyframes logoPulse {
+      0%,100% { box-shadow: 0 8px 32px rgba(245,158,11,.35); }
+      50%      { box-shadow: 0 12px 40px rgba(245,158,11,.6); }
+    }
+    .brand-name-lg { font-size: 20px; font-weight: 900; color: var(--text-1); text-align: center; line-height: 1.2; }
+    .brand-sub-lg  { font-size: 12.5px; color: var(--gold); font-weight: 600; text-align: center; }
+
+    /* Tabs */
+    .tab-switch {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 3px; gap: 2px;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      flex: 1; padding: 8px;
+      border: none; border-radius: calc(var(--r-md) - 2px);
+      background: transparent; color: var(--text-3);
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all var(--t-fast);
+    }
+    .tab-btn.active {
+      background: var(--gold); color: #000;
+      box-shadow: 0 2px 8px var(--gold-glow);
+    }
+
+    /* Form */
+    .auth-panel { display: none; flex-direction: column; gap: 14px; }
+    .auth-panel.active { display: flex; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+    .input-wrap { position: relative; }
+    .input-icon-pos {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3); pointer-events: none;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      color: var(--text-1); font-family: inherit;
+      font-size: 14px; padding: 10px 14px 10px 40px;
+      outline: none; transition: all var(--t-fast);
+    }
+    .form-input::placeholder { color: var(--text-3); }
+    .form-input:focus { border-color: var(--gold); background: var(--bg-card); box-shadow: 0 0 0 3px rgba(245,158,11,.1); }
+    .pwd-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--text-3); padding: 4px; transition: color var(--t-fast);
+    }
+    .pwd-toggle:hover { color: var(--text-2); }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: #000; font-weight: 800; font-size: 15px;
+      border: none; border-radius: var(--r-md);
+      padding: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 4px 16px var(--gold-glow);
+      transition: all var(--t-fast); margin-top: 4px;
+      font-family: inherit;
+    }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--gold-glow); filter: brightness(1.06); }
+    .btn-submit:active { transform: none; }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* Error */
+    .error-box {
+      display: none; align-items: center; gap: 8px;
+      background: rgba(239,68,68,.08);
+      border: 1px solid rgba(239,68,68,.2);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      font-size: 13px; color: var(--danger);
+      animation: shake .4s ease;
+    }
+    .error-box.show { display: flex; }
+    .success-box {
+      display: none; align-items: flex-start; gap: 8px;
+      background: rgba(16,185,129,.08);
+      border: 1px solid rgba(16,185,129,.2);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      font-size: 13px; color: var(--success);
+    }
+    .success-box.show { display: flex; }
+
+    /* Spinner */
+    .spinner {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid rgba(0,0,0,.2);
+      border-top-color: #000;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* Footer */
+    .card-footer {
+      text-align: center; margin-top: 20px;
+      font-size: 12px; color: var(--text-3);
+    }
+
+    /* ── RESPONSIVE ─────────────────────── */
+    @media (max-width: 900px) {
+      .login-wrap { grid-template-columns: 1fr; }
+      .login-left { display: none; }
+      .login-right { padding: 20px; }
+      body { overflow: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="login-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- Toast -->
+<div id="toastContainer" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;"></div>
+
+<!-- Main layout -->
+<div class="login-wrap">
+
+  <!-- Left — branding -->
+  <div class="login-left">
+    <div class="left-badge">
+      <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Golden Fenix Company
+    </div>
+    <h1 class="left-headline">Controle de<br/><span>Ferramentas</span><br/>Inteligente</h1>
+    <p class="left-desc">
+      Gerencie o inventário, rastreie equipamentos e controle as ferramentas de cada funcionário — tudo em um lugar.
+    </p>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        Controle por funcionário
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        Inventário em tempo real
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        </div>
+        Lista de compras automática
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        Dashboard com analytics
+      </div>
+    </div>
+  </div>
+
+  <!-- Right — form -->
+  <div class="login-right">
+    <div class="login-card" id="loginCard">
+
+      <!-- Brand -->
+      <div class="card-brand">
+        <div class="brand-logo-lg">
+          <svg width="32" height="32" fill="none" stroke="#000" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name-lg">Shopping das Academias</div>
+          <div class="brand-sub-lg">🔥 Golden Fenix — Controle de Ferramentas</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-switch">
+        <button id="tabLogin" class="tab-btn active" onclick="switchTab('login')">Entrar</button>
+        <button id="tabReg"   class="tab-btn"        onclick="switchTab('register')">Cadastrar</button>
+      </div>
+
+      <!-- ── LOGIN ── -->
+      <div id="panelLogin" class="auth-panel active">
+        <div class="error-box" id="loginErr">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="loginErrMsg">Erro</span>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">E-mail</label>
+            <div class="input-wrap">
+              <span class="input-icon-pos"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <input id="loginEmail" class="form-input" type="email" placeholder="seu@email.com" required autocomplete="email"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPwd">Senha</label>
+            <div class="input-wrap">
+              <span class="input-icon-pos"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+              <input id="loginPwd" class="form-input" type="password" placeholder="••••••••" required autocomplete="current-password"/>
+              <button type="button" class="pwd-toggle" onclick="togglePwd('loginPwd','eyeL')">
+                <svg id="eyeL" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button id="loginBtn" class="btn-submit" type="submit">
+            <span id="loginTxt">Entrar no Sistema</span>
+            <span id="loginSpin" class="spinner" style="display:none"></span>
+          </button>
+        </form>
+      </div>
+
+      <!-- ── CADASTRO ── -->
+      <div id="panelReg" class="auth-panel">
+        <div class="error-box"   id="regErr"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="regErrMsg">Erro</span></div>
+        <div class="success-box" id="regOk">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <div><strong>Conta criada!</strong><br/><span style="font-size:12px">Você já pode entrar no sistema.</span></div>
+        </div>
+        <form id="regForm" onsubmit="handleRegister(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regNome">Nome completo</label>
+            <div class="input-wrap">
+              <span class="input-icon-pos"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <input id="regNome" class="form-input" type="text" placeholder="Seu nome completo" required autocomplete="name"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">E-mail</label>
+            <div class="input-wrap">
+              <span class="input-icon-pos"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <input id="regEmail" class="form-input" type="email" placeholder="seu@email.com" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPwd">Senha</label>
+            <div class="input-wrap">
+              <span class="input-icon-pos"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+              <input id="regPwd" class="form-input" type="password" placeholder="Mínimo 6 caracteres" required/>
+              <button type="button" class="pwd-toggle" onclick="togglePwd('regPwd','eyeR')">
+                <svg id="eyeR" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regConf">Confirmar senha</label>
+            <div class="input-wrap">
+              <span class="input-icon-pos"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+              <input id="regConf" class="form-input" type="password" placeholder="Repita a senha" required/>
+            </div>
+          </div>
+          <button id="regBtn" class="btn-submit" type="submit">
+            <span id="regTxt">Criar Conta</span>
+            <span id="regSpin" class="spinner" style="display:none"></span>
+          </button>
+        </form>
+        <p style="font-size:12px;color:var(--text-3);text-align:center;margin-top:8px;">
+          Após o cadastro você terá acesso como <strong>Visualizador</strong>.<br/>
+          Um admin pode elevar suas permissões.
+        </p>
+      </div>
+
+      <div class="card-footer">
+        &copy; 2025 Golden Fenix / Shopping das Academias
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script>
+  // ── Auth check ──────────────────────────────────────────────
+  (async () => {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) window.location.href = 'app.html';
+  })();
+
+  // ── Tabs ────────────────────────────────────────────────────
+  function switchTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('tabLogin').classList.toggle('active', isLogin);
+    document.getElementById('tabReg').classList.toggle('active', !isLogin);
+    document.getElementById('panelLogin').classList.toggle('active', isLogin);
+    document.getElementById('panelReg').classList.toggle('active', !isLogin);
+    document.getElementById('loginErr').classList.remove('show');
+    document.getElementById('regErr').classList.remove('show');
+    document.getElementById('regOk').classList.remove('show');
+  }
+
+  // ── LOGIN ───────────────────────────────────────────────────
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const pwd   = document.getElementById('loginPwd').value;
+    setLoading('loginBtn','loginTxt','loginSpin', true, 'Entrando…');
+    document.getElementById('loginErr').classList.remove('show');
+
+    const { data, error } = await db.auth.signInWithPassword({ email, password: pwd });
+    setLoading('loginBtn','loginTxt','loginSpin', false, 'Entrar no Sistema');
+
+    if (error) {
+      showErr('loginErr','loginErrMsg', friendlyError(error));
+      return;
+    }
+
+    // check ativo
+    const { data: profile } = await db.from('profiles').select('ativo').eq('id', data.user.id).single();
+    if (profile && !profile.ativo) {
+      await db.auth.signOut();
+      showErr('loginErr','loginErrMsg', 'Conta desativada. Contate o administrador.');
+      return;
+    }
+    window.location.href = 'app.html';
+  }
+
+  // ── REGISTER ────────────────────────────────────────────────
+  async function handleRegister(e) {
+    e.preventDefault();
+    const nome  = document.getElementById('regNome').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pwd   = document.getElementById('regPwd').value;
+    const conf  = document.getElementById('regConf').value;
+
+    document.getElementById('regErr').classList.remove('show');
+    document.getElementById('regOk').classList.remove('show');
+
+    if (!nome || nome.length < 2)  { showErr('regErr','regErrMsg','Informe seu nome completo.'); return; }
+    if (pwd.length < 6)             { showErr('regErr','regErrMsg','Senha deve ter ao menos 6 caracteres.'); return; }
+    if (pwd !== conf)               { showErr('regErr','regErrMsg','As senhas não coincidem.'); return; }
+
+    setLoading('regBtn','regTxt','regSpin', true, 'Criando conta…');
+    const { data, error } = await db.auth.signUp({ email, password: pwd, options: { data: { nome } } });
+    setLoading('regBtn','regTxt','regSpin', false, 'Criar Conta');
+
+    if (error) { showErr('regErr','regErrMsg', friendlyError(error)); return; }
+
+    if (data?.user) {
+      await db.from('profiles').upsert({ id: data.user.id, nome, email, papel: 'viewer', ativo: true }, { onConflict: 'id' });
+    }
+    document.getElementById('regOk').classList.add('show');
+    document.getElementById('regForm').reset();
+    if (data?.session) setTimeout(() => { window.location.href = 'app.html'; }, 1500);
+  }
+
+  // ── Helpers ─────────────────────────────────────────────────
+  function setLoading(btnId, txtId, spinId, loading, label) {
+    const btn = document.getElementById(btnId);
+    document.getElementById(txtId).textContent = label;
+    document.getElementById(spinId).style.display = loading ? 'block' : 'none';
+    btn.disabled = loading;
+  }
+  function showErr(boxId, msgId, msg) {
+    document.getElementById(msgId).textContent = msg;
+    document.getElementById(boxId).classList.add('show');
+  }
+  function friendlyError(e) {
+    const m = e.message || '';
+    if (m.includes('Invalid login'))  return 'E-mail ou senha incorretos.';
+    if (m.includes('Email not conf')) return 'Confirme seu e-mail antes de entrar.';
+    if (m.includes('already regist')) return 'Este e-mail já está cadastrado.';
+    if (m.includes('rate limit'))     return 'Muitas tentativas. Aguarde um momento.';
+    return m || 'Ocorreu um erro. Tente novamente.';
+  }
+  function togglePwd(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const ico = document.getElementById(iconId);
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      ico.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+    } else {
+      inp.type = 'password';
+      ico.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+    }
+  }
+</script>
+</body>
+</html>
