@@ -9,6 +9,7 @@ let _activeAddFerraTab = 'existente';
 let _currentAtribs = [];
 let _currentFunc = null;
 let _currentInventarios = [];
+let _currentActiveInvId = null;
 
 // ── Carrega todos os funcionários ────────────────────────────────
 async function loadFuncionarios() {
@@ -1481,6 +1482,7 @@ async function saveInventarioMala() {
 
 // Abre o relatório detalhado de um inventário passado
 function openRelatorioInventario(invId) {
+  _currentActiveInvId = invId;
   const inv = _currentInventarios.find(x => x.id === invId);
   if (!inv) {
     showToast("Relatório não encontrado na memória.", "error");
@@ -1522,4 +1524,70 @@ function openRelatorioInventario(invId) {
   }
 
   openModal('modalRelatorioInventario');
+}
+
+// Exporta o inventário ativo em formato Excel (.xlsx)
+function exportCurrentRelatorioExcel() {
+  if (!_currentActiveInvId) {
+    showToast("Nenhum inventário ativo selecionado.", "warning");
+    return;
+  }
+
+  const inv = _currentInventarios.find(x => x.id === _currentActiveInvId);
+  if (!inv) return;
+  const funcName = _currentFunc ? _currentFunc.nome : 'Funcionário';
+  
+  // Cria dados para a planilha
+  const data = [
+    ["RELATÓRIO DE INVENTÁRIO DA MALA DE FERRAMENTAS"],
+    [`Funcionário: ${funcName}`],
+    [`Auditor Responsável: ${inv.responsavel?.nome || 'Sistema / Geral'}`],
+    [`Data da Auditoria: ${fmtDate(inv.data_inventario)}`],
+    [`Observações Gerais: ${inv.observacoes || 'Nenhuma'}`],
+    [],
+    ["Seq", "Código", "Descrição da Ferramenta", "Qtd Esperada", "Qtd Encontrada", "Balanço", "Estado Encontrado", "Observação da Auditoria"]
+  ];
+
+  (inv.detalhes || []).forEach((item, idx) => {
+    const diff = item.quantidade_encontrada - item.quantidade_esperada;
+    data.push([
+      idx + 1,
+      item.codigo || '—',
+      item.nome || '—',
+      item.quantidade_esperada,
+      item.quantidade_encontrada,
+      diff === 0 ? "OK" : (diff > 0 ? `+${diff}` : `${diff}`),
+      item.estado_encontrado || 'Novo',
+      item.observacao_auditoria || '—'
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  
+  // Ajusta larguras básicas de coluna
+  ws['!cols'] = [
+    { wch: 6 },  // Seq
+    { wch: 15 }, // Código
+    { wch: 35 }, // Nome
+    { wch: 12 }, // Esperada
+    { wch: 12 }, // Encontrada
+    { wch: 12 }, // Balanço
+    { wch: 15 }, // Estado
+    { wch: 35 }  // Observações
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Relatorio Inventario");
+  
+  const cleanFuncName = funcName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '_');
+  const dateStr = new Date(inv.data_inventario).toISOString().slice(0, 10);
+  const fileName = `inventario_${cleanFuncName}_${dateStr}.xlsx`;
+
+  XLSX.writeFile(wb, fileName);
+  showToast("Planilha Excel exportada!", "success");
+}
+
+// Aciona a impressão do navegador para gerar PDF
+function printRelatorioPDF() {
+  window.print();
 }

@@ -970,8 +970,16 @@
         </table>
       </div>
     </div>
-    <div class="modal-footer" style="border-top: 1px solid var(--border); padding-top: 16px;">
-      <button class="btn btn-ghost" onclick="closeModal('modalRelatorioInventario')">Fechar</button>
+    <div class="modal-footer" style="border-top: 1px solid var(--border); padding-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-success btn-sm" onclick="exportCurrentRelatorioExcel()">
+          📊 Exportar Excel
+        </button>
+        <button class="btn btn-info btn-sm" onclick="printRelatorioPDF()">
+          🖨️ PDF / Imprimir
+        </button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modalRelatorioInventario')">Fechar</button>
     </div>
   </div>
 </div>
