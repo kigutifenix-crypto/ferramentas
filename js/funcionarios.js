@@ -8,6 +8,7 @@ let _currentFuncId   = null;
 let _activeAddFerraTab = 'existente';
 let _currentAtribs = [];
 let _currentFunc = null;
+let _currentInventarios = [];
 
 // ── Carrega todos os funcionários ────────────────────────────────
 async function loadFuncionarios() {
@@ -246,15 +247,7 @@ async function showFuncionarioPage(id) {
     if (aErr) throw aErr;
     _currentAtribs = atribs || [];
 
-    // 3. Busca histórico de movimentações do funcionário (últimas 10)
-    const { data: hist, error: hErr } = await db
-      .from(TABLE.MOVIMENTACOES)
-      .select(`*, ferramenta:ferramenta_id(nome)`)
-      .eq('funcionario_id', id)
-      .order('data_movimentacao', { ascending: false })
-      .limit(10);
 
-    if (hErr) throw hErr;
 
     // 4. Busca movimentações de perda (descarte) para o funcionário
     const { data: losses, error: lErr } = await db
@@ -264,6 +257,22 @@ async function showFuncionarioPage(id) {
       .eq('tipo', 'descarte');
 
     if (lErr) throw lErr;
+
+    // 5. Busca histórico de inventários do funcionário
+    let invs = [];
+    try {
+      const { data, error } = await db
+        .from(TABLE.INVENTARIOS)
+        .select(`*, responsavel:responsavel_id(nome)`)
+        .eq('funcionario_id', id)
+        .order('data_inventario', { ascending: false });
+      if (!error) {
+        invs = data || [];
+      }
+    } catch (e) {
+      console.warn("Tabela 'inventarios' não configurada ou inacessível:", e);
+    }
+    _currentInventarios = invs;
 
     const catMap = {};
     AppState.categorias.forEach(c => { catMap[c.id] = c; });
@@ -421,30 +430,30 @@ async function showFuncionarioPage(id) {
         </div>
       </div>
 
-      <!-- History and Logs -->
-      <div class="card">
-        <div class="section-title mb-4">Histórico Recente de Movimentações</div>
-        <div class="table-wrapper">
-          <table>
+      <!-- Inventory History -->
+      <div class="card mb-4">
+        <div class="section-title mb-4">📋 Histórico de Inventários da Mala</div>
+        <div class="table-wrapper" style="max-height: 300px; overflow: auto;">
+          <table style="width: 100%;">
             <thead>
               <tr>
-                <th>Data</th>
-                <th>Tipo</th>
-                <th>Ferramenta</th>
-                <th>Qtd</th>
-                <th>Observações</th>
+                <th style="width: 150px; padding: 10px 12px;">Data do Inventário</th>
+                <th style="width: 180px; padding: 10px 12px;">Responsável (Auditor)</th>
+                <th style="padding: 10px 12px;">Observações Gerais</th>
+                <th style="width: 120px; text-align: center; padding: 10px 12px;">Relatório</th>
               </tr>
             </thead>
             <tbody>
-              ${(hist || []).length === 0
-                ? `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-3)">Nenhum histórico de movimentação registrado.</td></tr>`
-                : hist.map(m => `
+              ${invs.length === 0
+                ? `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-3)">Nenhum inventário registrado para este funcionário.</td></tr>`
+                : invs.map(inv => `
                   <tr>
-                    <td class="muted">${fmtDate(m.data_movimentacao)}</td>
-                    <td>${tipoMovBadge(m.tipo)}</td>
-                    <td style="font-weight:600">${m.ferramenta?.nome || '—'}</td>
-                    <td><span class="badge badge-gold">×${m.quantidade}</span></td>
-                    <td class="muted">${m.observacoes || '—'}</td>
+                    <td style="font-weight: 600; padding: 10px 12px;">${fmtDate(inv.data_inventario)}</td>
+                    <td class="muted" style="padding: 10px 12px;">${inv.responsavel?.nome || 'Sistema / Geral'}</td>
+                    <td class="muted" style="white-space: normal; word-break: break-word; padding: 10px 12px;">${inv.observacoes || 'Nenhuma observação geral registrada.'}</td>
+                    <td style="text-align: center; padding: 10px 12px;">
+                      <button class="btn btn-ghost btn-xs" onclick="openRelatorioInventario('${inv.id}')">📄 Ver Relatório</button>
+                    </td>
                   </tr>
                 `).join('')
               }
@@ -510,65 +519,32 @@ async function updateAtribuicaoQty(atribId, ferrId, oldQty, newQtyInput) {
       });
 
     } else {
-      // Redução de quantidade (pode ser devolução ou perda)
+      // Redução de quantidade (trata como devolução normal por padrão)
       const absDiff = Math.abs(diff);
-      const isPerda = confirm("Deseja registrar essa redução como PERDA/QUEBRA?\n\n(Clique em OK para debitar o custo como Perda, ou Cancelar para tratar como uma devolução normal ao Estoque Geral).");
 
-      if (isPerda) {
-        // Trata como perda (descarte)
-        const newTotal = Math.max(0, ferr.quantidade_total - absDiff);
-        const newDisponivel = Math.min(ferr.quantidade_disponivel, newTotal);
+      await db.from(TABLE.FERRAMENTAS)
+        .update({
+          quantidade_disponivel: Math.min(ferr.quantidade_disponivel + absDiff, ferr.quantidade_total),
+          status: 'disponivel'
+        })
+        .eq('id', ferrId);
 
-        await db.from(TABLE.FERRAMENTAS)
-          .update({
-            quantidade_total: newTotal,
-            quantidade_disponivel: newDisponivel,
-            status: newTotal === 0 ? 'perdida' : (newDisponivel === 0 ? 'em_uso' : ferr.status)
-          })
-          .eq('id', ferrId);
-
-        // Atualiza ou deleta atribuição
-        if (newQty === 0) {
-          await db.from(TABLE.ATRIBUICOES).delete().eq('id', atribId);
-        } else {
-          await db.from(TABLE.ATRIBUICOES).update({ quantidade: newQty }).eq('id', atribId);
-        }
-
-        // Loga como descarte (perda)
-        await db.from(TABLE.MOVIMENTACOES).insert({
-          tipo: 'descarte',
-          ferramenta_id: ferrId,
-          quantidade: absDiff,
-          funcionario_id: _currentFuncId,
-          responsavel_id: AppState.user?.id || null,
-          observacoes: 'Ajuste manual de redução registrado como Perda/Quebra.'
-        });
+      // Atualiza ou deleta atribuição
+      if (newQty === 0) {
+        await db.from(TABLE.ATRIBUICOES).delete().eq('id', atribId);
       } else {
-        // Trata como devolução normal
-        await db.from(TABLE.FERRAMENTAS)
-          .update({
-            quantidade_disponivel: Math.min(ferr.quantidade_disponivel + absDiff, ferr.quantidade_total),
-            status: 'disponivel'
-          })
-          .eq('id', ferrId);
-
-        // Atualiza ou deleta atribuição
-        if (newQty === 0) {
-          await db.from(TABLE.ATRIBUICOES).delete().eq('id', atribId);
-        } else {
-          await db.from(TABLE.ATRIBUICOES).update({ quantidade: newQty }).eq('id', atribId);
-        }
-
-        // Loga como devolução
-        await db.from(TABLE.MOVIMENTACOES).insert({
-          tipo: 'devolucao',
-          ferramenta_id: ferrId,
-          quantidade: absDiff,
-          funcionario_id: _currentFuncId,
-          responsavel_id: AppState.user?.id || null,
-          observacoes: 'Ajuste manual de redução registrado como Devolução.'
-        });
+        await db.from(TABLE.ATRIBUICOES).update({ quantidade: newQty }).eq('id', atribId);
       }
+
+      // Loga como devolução
+      await db.from(TABLE.MOVIMENTACOES).insert({
+        tipo: 'devolucao',
+        ferramenta_id: ferrId,
+        quantidade: absDiff,
+        funcionario_id: _currentFuncId,
+        responsavel_id: AppState.user?.id || null,
+        observacoes: 'Redução de quantidade via planilha (Devolução).'
+      });
     }
 
     showToast("Quantidade atualizada!", "success");
@@ -1101,7 +1077,27 @@ async function handleExcelFile(file) {
             if (data && data.length > 0) ferramenta = data[0];
           }
           if (!ferramenta) {
-            const { data } = await db.from(TABLE.FERRAMENTAS).select('*').eq('nome', nome.trim());
+            // Se não tem código, busca combinando nome, marca, potencia, capacidade e cor para evitar duplicar/juntar ferramentas diferentes
+            const brandVal = (marca && String(marca).trim()) || null;
+            const powerVal = (potencia && String(potencia).trim()) || null;
+            const capVal = (capacidade && String(capacidade).trim()) || null;
+            const colorVal = (cor && String(cor).trim()) || null;
+
+            let query = db.from(TABLE.FERRAMENTAS).select('*').eq('nome', nome.trim());
+            
+            if (brandVal) query = query.eq('marca', brandVal);
+            else query = query.is('marca', null);
+            
+            if (powerVal) query = query.eq('potencia', powerVal);
+            else query = query.is('potencia', null);
+            
+            if (capVal) query = query.eq('capacidade', capVal);
+            else query = query.is('capacidade', null);
+            
+            if (colorVal) query = query.eq('cor', colorVal);
+            else query = query.is('cor', null);
+
+            const { data } = await query;
             if (data && data.length > 0) ferramenta = data[0];
           }
 
@@ -1481,4 +1477,49 @@ async function saveInventarioMala() {
     if (txt) txt.style.display = 'inline-block';
     if (spin) spin.style.display = 'none';
   }
+}
+
+// Abre o relatório detalhado de um inventário passado
+function openRelatorioInventario(invId) {
+  const inv = _currentInventarios.find(x => x.id === invId);
+  if (!inv) {
+    showToast("Relatório não encontrado na memória.", "error");
+    return;
+  }
+
+  const funcName = _currentFunc ? _currentFunc.nome : 'Funcionário';
+  document.getElementById('repModalTitle').textContent = `Relatório de Inventário — ${funcName}`;
+  document.getElementById('repModalDate').textContent = `Realizado em: ${fmtDate(inv.data_inventario)}`;
+  document.getElementById('repModalAuditor').textContent = `Auditor: ${inv.responsavel?.nome || 'Sistema / Geral'}`;
+  document.getElementById('repModalObs').textContent = inv.observacoes || 'Sem observações gerais registradas.';
+
+  const body = document.getElementById('repModalTableBody');
+  if (body) {
+    body.innerHTML = (inv.detalhes || []).map((item, idx) => {
+      const diff = item.quantidade_encontrada - item.quantidade_esperada;
+      let diffBadge = '';
+      if (diff === 0) {
+        diffBadge = `<span class="badge badge-success" style="font-weight: 700; border-radius: var(--r-sm); font-size: 11px;">OK</span>`;
+      } else if (diff < 0) {
+        diffBadge = `<span class="badge badge-danger" style="font-weight: 700; border-radius: var(--r-sm); font-size: 11px;">${diff} (Falta)</span>`;
+      } else {
+        diffBadge = `<span class="badge badge-gold" style="font-weight: 700; border-radius: var(--r-sm); font-size: 11px;">+${diff} (Sobra)</span>`;
+      }
+
+      return `
+        <tr>
+          <td style="text-align: center; padding: 10px 6px; font-weight: 500;">${idx + 1}</td>
+          <td class="muted" style="padding: 10px 8px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${item.codigo || ''}">${item.codigo || '—'}</td>
+          <td style="padding: 10px 8px; font-weight: 600; font-size: 13px; white-space: normal; word-break: break-word;">${item.nome || '—'}</td>
+          <td style="text-align: center; padding: 10px 8px; font-size: 13px;">${item.quantidade_esperada}</td>
+          <td style="text-align: center; padding: 10px 8px; font-weight: 700; color: var(--gold); font-size: 13px;">${item.quantidade_encontrada}</td>
+          <td style="text-align: center; padding: 10px 8px;">${diffBadge}</td>
+          <td style="padding: 10px 8px;"><span class="badge badge-gold" style="font-size: 11.5px; border-radius: var(--r-sm);">${item.estado_encontrado || 'Novo'}</span></td>
+          <td class="muted" style="padding: 10px 8px; font-size: 12px; white-space: normal; word-break: break-word;">${item.observacao_auditoria || '—'}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  openModal('modalRelatorioInventario');
 }
