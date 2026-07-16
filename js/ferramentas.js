@@ -24,7 +24,7 @@ async function loadFerramentas() {
 
   _allFerramentas = data || [];
   AppState.ferramentas = _allFerramentas;
-  renderFerramentasTable(_allFerramentas);
+  filterFerramentas();
 }
 
 function renderFerramentasTable(list) {
@@ -233,88 +233,4 @@ async function deleteFerramenta(id, nome) {
       await loadFerramentas();
     }
   );
-}
-
-// ── Lista de Compras (estoque baixo) ────────────────────────────
-async function loadCompras() {
-  const container = document.getElementById('comprasContent');
-  if (!container) return;
-  container.innerHTML = `<div class="loading-overlay"><div class="spinner"></div> Carregando alertas…</div>`;
-
-  const { data, error } = await db
-    .from('v_alertas_estoque')
-    .select('*')
-    .order('quantidade_necessaria', { ascending: false });
-
-  if (error) {
-    container.innerHTML = `<div class="alert alert-danger">Erro: ${friendlyError(error)}</div>`;
-    return;
-  }
-
-  const alertas = data || [];
-
-  // Atualiza badge
-  const badgeEl = document.getElementById('badgeCompras');
-  if (badgeEl) {
-    badgeEl.textContent = alertas.length;
-    badgeEl.style.display = alertas.length > 0 ? 'block' : 'none';
-  }
-
-  if (alertas.length === 0) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">✅</div>
-        <div class="empty-title">Estoque em dia!</div>
-        <div class="empty-desc">Todos os itens estão acima do estoque mínimo. Nenhuma compra necessária.</div>
-      </div>`;
-    return;
-  }
-
-  const totalPrecisa = alertas.reduce((sum, a) => sum + (a.quantidade_necessaria > 0 ? a.quantidade_necessaria : 0), 0);
-
-  container.innerHTML = `
-    <div class="alert alert-warning mb-4" style="margin-bottom:20px">
-      <span class="alert-icon">⚠️</span>
-      <div>
-        <strong>${alertas.length} ${alertas.length === 1 ? 'item precisa' : 'itens precisam'} ser repostos</strong> —
-        Total de <strong>${totalPrecisa} unidades</strong> a comprar.
-      </div>
-    </div>
-
-    <div id="listaComprasImprimivel">
-      <div class="flex items-center justify-between mb-4">
-        <div class="section-title">Lista de Compras</div>
-        <div style="font-size:12px;color:var(--text-3)">Gerada em ${new Date().toLocaleDateString('pt-BR')}</div>
-      </div>
-
-      ${alertas.map(a => `
-        <div class="alert-item">
-          <div class="alert-item-icon">${a.categoria_icone || '📦'}</div>
-          <div class="alert-item-info">
-            <div class="alert-item-name">${a.nome}</div>
-            <div class="alert-item-meta">
-              ${a.categoria || '—'} ${a.codigo ? `· Cód: ${a.codigo}` : ''}
-            </div>
-            <div style="margin-top:6px">
-              <div class="progress-bar-wrap" style="width:160px">
-                <div class="progress-bar-fill danger"
-                  style="width:${Math.round(a.quantidade_disponivel / a.estoque_minimo * 100)}%"></div>
-              </div>
-              <div style="font-size:11px;color:var(--text-3);margin-top:3px">
-                ${a.quantidade_disponivel} de ${a.estoque_minimo} mínimo
-              </div>
-            </div>
-          </div>
-          <div class="alert-item-qty">
-            <div class="alert-qty-label">Comprar</div>
-            <div class="alert-qty-value">+${Math.max(0, a.quantidade_necessaria)}</div>
-          </div>
-        </div>
-      `).join('')}
-    </div>
-  `;
-}
-
-function printCompras() {
-  window.print();
 }

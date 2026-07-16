@@ -321,7 +321,7 @@ ul, ol { list-style: none; }
   padding: 22px;
   position: relative; overflow: hidden;
   transition: transform var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
-  cursor: default;
+  cursor: pointer;
 }
 .kpi-card::before {
   content: '';
@@ -1317,3 +1317,20 @@ td.muted { color: var(--text-3); }
     color: #444444 !important;
   }
 }
+
+/* ── INTERATIVIDADE DO DASHBOARD ──────────────────────────────── */
+.list-row-hover {
+  transition: background var(--t-fast);
+}
+.list-row-hover:hover {
+  background: var(--bg-hover);
+}
+
+.status-pill-hover {
+  transition: all var(--t-fast);
+}
+.status-pill-hover:hover {
+  opacity: 0.8;
+  transform: scale(1.02);
+}
+

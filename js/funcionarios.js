@@ -43,7 +43,7 @@ async function loadFuncionarios() {
   }));
 
   AppState.funcionarios = _allFuncionarios;
-  renderFuncionariosGrid(_allFuncionarios);
+  filterFuncionarios();
 }
 
 function renderFuncionariosGrid(list) {

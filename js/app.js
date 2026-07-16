@@ -20,7 +20,6 @@ const VIEW_TITLES = {
   'funcionario-detalhe':  'Funcionários',
   ferramentas:            'Ferramentas & Inventário',
   movimentacoes:          'Movimentações',
-  compras:                'Lista de Compras',
   config:                 'Configurações',
 };
 
@@ -166,7 +165,6 @@ function showView(viewName) {
     case 'funcionarios':          loadFuncionarios();   break;
     case 'ferramentas':           loadFerramentas();    break;
     case 'movimentacoes':         loadMovimentacoes();  break;
-    case 'compras':               loadCompras();        break;
     case 'config':                loadConfig();         break;
     case 'funcionario-detalhe':   /* carregado por showFuncionarioPage() */ break;
   }
